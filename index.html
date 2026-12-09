@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GoalTrack — IEP Goal Progress &amp; Work-Sample Tracker</title>
+  <meta name="description" content="Private, browser-only IEP annual goal tracker with baseline, target, data point logging, and progress chart." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="GoalTrack" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: #f4f6fa; color: #0f172a; }
+    @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
+    @media print { .no-print { display: none !important; } body { background: #fff !important; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-[#0f172a] text-white border-b border-slate-800 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="data:image/jpeg;base64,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" alt="GoalTrack Logo" class="w-11 h-11 rounded-xl object-cover bg-white p-0.5 shrink-0" />
+        <div>
+          <div class="flex items-center gap-2"><h1 class="font-extrabold text-lg sm:text-xl">GoalTrack</h1><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/30">Special Needs</span></div>
+          <p class="text-xs text-slate-300">IEP Goal Progress &amp; Home Data-Point Tracker</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="loadDemo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs cursor-pointer"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Demo</button>
+        <button type="button" onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs cursor-pointer"><i data-lucide="download" class="w-3.5 h-3.5"></i> Save File</button>
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs cursor-pointer"><i data-lucide="upload" class="w-3.5 h-3.5"></i> Load File<input type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" /></label>
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs cursor-pointer"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / PDF</button>
+        <button type="button" onclick="openResetModal()" class="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 border border-slate-700 text-xs cursor-pointer" title="Reset"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4 no-print">
+      <h2 class="font-bold text-base text-slate-900">1. Add IEP Annual Goal</h2>
+      <form onsubmit="addGoal(event)" class="space-y-2.5">
+        <input id="g-title" type="text" required placeholder="Goal name (e.g., Reading Fluency WCPM)" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-teal-600" />
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="block text-[10px] font-semibold text-slate-500">Baseline</label><input id="g-base" type="number" step="any" required placeholder="48" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" /></div>
+          <div><label class="block text-[10px] font-semibold text-slate-500">Target</label><input id="g-target" type="number" step="any" required placeholder="80" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" /></div>
+          <div><label class="block text-[10px] font-semibold text-slate-500">Unit</label><input id="g-unit" type="text" required placeholder="WCPM" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" /></div>
+        </div>
+        <button type="submit" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs cursor-pointer">Add Goal</button>
+      </form>
+
+      <div class="pt-4 border-t border-slate-200 space-y-2.5">
+        <h3 class="font-bold text-sm text-slate-900">2. Log Progress Check-In</h3>
+        <form onsubmit="addCheckin(event)" class="space-y-2">
+          <select id="c-goal" required class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"></select>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="c-date" type="date" required class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
+            <input id="c-val" type="number" step="any" required placeholder="Score / Value" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <input id="c-note" type="text" placeholder="Note (e.g., Q2 progress report)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+          <button type="submit" class="w-full py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs cursor-pointer">Log Data Point</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="lg:col-span-7 space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="font-bold text-base text-slate-900">Goal Progress Trend</h2>
+          <select id="chart-goal" onchange="renderChart()" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold"></select>
+        </div>
+        <div class="relative h-64"><canvas id="goalChart"></canvas></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-3">
+        <h3 class="font-bold text-sm text-slate-900">Tracked IEP Goals</h3>
+        <div id="goals-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-slate-200/80 border-t border-slate-300/80 py-4 px-4 sm:px-6 text-xs text-slate-600">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-2">
+      <p><strong class="text-slate-800">Privacy &amp; Disclaimer:</strong> Planning &amp; tracking tool only; not educational/legal advice. Data stays in your browser.</p>
+      <span class="text-[11px] text-slate-500 font-medium">GoalTrack</span>
+    </div>
+  </footer>
+
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
+      <h3 class="font-bold text-base text-slate-900">Clear All Goals?</h3>
+      <p class="text-xs text-slate-600 mt-1.5">This deletes all tracked goals and data points in this browser.</p>
+      <div class="flex justify-end gap-2 mt-4">
+        <button type="button" onclick="closeResetModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer">Cancel</button>
+        <button type="button" onclick="confirmReset()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer">Reset</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg no-print"></div>
+
+  <script>
+    const STORAGE_KEY = 'goaltrack_v1';
+    let goals = [];
+    let chartInst = null;
+    function loadState() { try { const r = localStorage.getItem(STORAGE_KEY); if (r) goals = JSON.parse(r) || []; } catch (e) {} }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(goals)); } catch (e) {} }
+    function showToast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2400); }
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function addGoal(e) {
+      e.preventDefault();
+      goals.push({
+        id: 'g_' + Date.now(),
+        title: document.getElementById('g-title').value.trim(),
+        base: Number(document.getElementById('g-base').value),
+        target: Number(document.getElementById('g-target').value),
+        unit: document.getElementById('g-unit').value.trim(),
+        points: []
+      });
+      e.target.reset(); saveState(); renderAll(); showToast('Added IEP goal');
+    }
+    function addCheckin(e) {
+      e.preventDefault();
+      const gid = document.getElementById('c-goal').value;
+      const g = goals.find(x => x.id === gid);
+      if (!g) return;
+      g.points.push({ date: document.getElementById('c-date').value, val: Number(document.getElementById('c-val').value), note: document.getElementById('c-note').value.trim() });
+      g.points.sort((a, b) => a.date.localeCompare(b.date));
+      document.getElementById('c-val').value = ''; document.getElementById('c-note').value = '';
+      saveState(); renderAll(); showToast('Logged progress point');
+    }
+    function deleteGoal(id) { goals = goals.filter(x => x.id !== id); saveState(); renderAll(); }
+    function renderAll() {
+      const opts = goals.map(g => `<option value="${g.id}">${esc(g.title)}</option>`).join('');
+      document.getElementById('c-goal').innerHTML = opts || '<option value="">Add a goal first</option>';
+      document.getElementById('chart-goal').innerHTML = opts || '<option value="">No goals</option>';
+      const list = document.getElementById('goals-list');
+      if (!goals.length) {
+        list.innerHTML = '<div class="text-center py-6 text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">No goals yet. Add an IEP goal or click Demo.</div>';
+      } else {
+        list.innerHTML = goals.map(g => {
+          const latest = g.points.length ? g.points[g.points.length - 1].val : g.base;
+          const span = g.target - g.base;
+          const pct = span !== 0 ? Math.max(0, Math.min(100, Math.round(((latest - g.base) / span) * 100))) : 0;
+          return `<div class="p-3.5 rounded-xl border border-slate-200 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div><h4 class="font-bold text-sm text-slate-900">${esc(g.title)}</h4><p class="text-xs text-slate-600">Baseline: ${g.base} ${esc(g.unit)} &rarr; Target: ${g.target} ${esc(g.unit)} • Latest: <strong>${latest}</strong> (${pct}%)</p></div>
+              <button type="button" onclick="deleteGoal('${g.id}')" class="no-print text-slate-400 hover:text-rose-600 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-teal-600" style="width:${pct}%"></div></div>
+          </div>`;
+        }).join('');
+      }
+      renderChart();
+      lucide.createIcons();
+    }
+    function renderChart() {
+      const ctx = document.getElementById('goalChart').getContext('2d');
+      const gid = document.getElementById('chart-goal').value;
+      const g = goals.find(x => x.id === gid);
+      if (chartInst) chartInst.destroy();
+      if (!g) { chartInst = new Chart(ctx, { type: 'line', data: { labels: [], datasets: [] }, options: { maintainAspectRatio: false } }); return; }
+      const labels = ['Baseline', ...g.points.map(p => p.date)];
+      const vals = [g.base, ...g.points.map(p => p.val)];
+      const targetLine = labels.map(() => g.target);
+      chartInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: `${g.title} (${g.unit})`, data: vals, borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.15)', tension: 0.25, fill: true },
+            { label: 'IEP Target', data: targetLine, borderColor: '#f59e0b', borderDash: [6, 4], pointRadius: 0 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+    function loadDemo() {
+      goals = [
+        { id: 'g1', title: 'Oral Reading Fluency', base: 48, target: 80, unit: 'WCPM', points: [{ date: '2026-10-01', val: 54, note: 'Oct probe' }, { date: '2026-11-01', val: 61, note: 'Q1 report' }, { date: '2026-12-01', val: 67, note: 'Home read' }] },
+        { id: 'g2', title: 'Independent 4-Word Requests', base: 20, target: 85, unit: '%', points: [{ date: '2026-10-15', val: 40, note: 'Speech' }, { date: '2026-11-20', val: 65, note: 'Home + school' }] }
+      ];
+      saveState(); renderAll(); showToast('Loaded sample IEP goals');
+    }
+    function exportJSON() {
+      const b = new Blob([JSON.stringify(goals, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'goaltrack_backup.json'; a.click(); URL.revokeObjectURL(a.href);
+    }
+    function importJSON(evt) {
+      const f = evt.target.files && evt.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { goals = JSON.parse(r.result) || []; saveState(); renderAll(); showToast('Restored goals'); } catch (e) { showToast('Invalid JSON'); } };
+      r.readAsText(f); evt.target.value = '';
+    }
+    function openResetModal() { const m = document.getElementById('reset-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeResetModal() { const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function confirmReset() { goals = []; saveState(); closeResetModal(); renderAll(); showToast('Cleared goals'); }
+    document.getElementById('c-date').value = new Date().toISOString().slice(0, 10);
+    loadState(); renderAll();
+  </script>
+</body>
+</html>
